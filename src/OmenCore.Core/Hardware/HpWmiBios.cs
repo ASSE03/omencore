@@ -113,6 +113,7 @@ namespace OmenCore.Hardware
         private const uint CMD_FAN_MAX_GET = 0x26;    // GetMaxFan (OmenMon 0x26)
         private const uint CMD_FAN_MAX_SET = 0x27;    // SetMaxFan (OmenMon 0x27)
         private const uint CMD_SYSTEM_GET_DATA = 0x28;
+        private const uint CMD_POWER_LIMITS_SET = 0x29; // {PL1, PL2, PL4, concurrent}, 0xFF = unchanged
         private const uint CMD_GPU_GET_POWER = 0x21;  // GetGpuPower (OmenMon 0x21)
         private const uint CMD_GPU_SET_POWER = 0x22;  // SetGpuPower (OmenMon 0x22)
         private const uint CMD_GPU_GET_MODE = 0x52;   // GetGpuMode - uses Legacy cmd
@@ -412,8 +413,8 @@ namespace OmenCore.Hardware
 
             /// <summary>
             /// Byte 4 bit 4. Changes the wire format of <c>Default 0x29 SetPL4</c> from one byte to two.
-            /// Nothing in this repo issues 0x29 yet; this is decoded so that whatever does can branch on
-            /// it rather than assuming a width. Guessing wrong here is a silent write-corruption bug on
+            /// <see cref="BuildPowerGainPayload"/> refuses to write 0x29 while this is set, because the
+            /// two-byte layout is not known. Guessing wrong here is a silent write-corruption bug on
             /// any board where the bit is set.
             /// </summary>
             public bool IsTwoBytePL4Support { get; init; }
@@ -427,7 +428,10 @@ namespace OmenCore.Hardware
             /// <summary>Byte 7 - GPU mode switch capability bitfield.</summary>
             public byte GpuModeSwitch { get; init; }
 
-            /// <summary>Byte 8 - the CPU power budget the platform uses while the dGPU is loaded, in watts.</summary>
+            /// <summary>
+            /// Byte 8 - the CPU power budget the platform uses while the dGPU is loaded, in watts. OGH's
+            /// "Smart Performance Gain" raises it by up to 15 W through 0x29; 0 means the board does not offer it.
+            /// </summary>
             public int DefaultCpuPowerLimitWithGpuWatts { get; init; }
 
             /// <summary>Byte 9 low nibble.</summary>
@@ -1522,6 +1526,57 @@ namespace OmenCore.Hardware
             return results;
         }
 
+        /// <summary>Largest power gain OGH offers above the firmware's base concurrent budget (its <c>TppMaxValue</c> is base + 15).</summary>
+        public const int MaxPowerGainWatts = 15;
+
+        /// <summary>
+        /// The <c>Default 0x29</c> payload for OGH's "Smart Performance Gain": <c>{PL1, PL2, PL4, concurrent}</c> with
+        /// 0xFF meaning unchanged, so only the shared CPU+GPU budget moves, to base + gain. Null where the firmware does
+        /// not offer it (base budget, system-design byte 8, is 0) or where the layout is not known: the two-byte-PL4 flag
+        /// changes this command's wire format, and a guess there would write the wrong bytes.
+        /// Layout from the Ohman project's documented OGH log (<c>SetConcurrentTdp value=45</c> sent as 255,255,255,45).
+        /// </summary>
+        public static byte[]? BuildPowerGainPayload(SystemDesignData? design, int gainWatts)
+        {
+            if (design is not SystemDesignData d || d.DefaultCpuPowerLimitWithGpuWatts <= 0 || d.IsTwoBytePL4Support)
+                return null;
+
+            var watts = d.DefaultCpuPowerLimitWithGpuWatts + Math.Clamp(gainWatts, 0, MaxPowerGainWatts);
+            if (watts > 0xFE)
+                return null;
+            return new byte[] { 0xFF, 0xFF, 0xFF, (byte)watts };
+        }
+
+        /// <summary>True when this firmware offers power gain in a layout OmenCore knows.</summary>
+        public bool SupportsPowerGain => _isAvailable && BuildPowerGainPayload(SystemDesign, 0) != null;
+
+        /// <summary>
+        /// Set power gain: 0 to <see cref="MaxPowerGainWatts"/> W on top of the firmware's base CPU+GPU budget.
+        /// There is no readback for this command, so success means the firmware accepted it.
+        /// </summary>
+        public bool SetPowerGain(int gainWatts)
+        {
+            var payload = _isAvailable ? BuildPowerGainPayload(SystemDesign, gainWatts) : null;
+            if (payload == null)
+            {
+                _logging?.Warn("Power gain not set: not offered by this firmware, or its 0x29 layout is unknown");
+                return false;
+            }
+
+            try
+            {
+                var result = SendBiosCommand(BiosCmd.Default, CMD_POWER_LIMITS_SET, payload, 0);
+                var ok = result != null;
+                _logging?.Info($"Power gain +{Math.Clamp(gainWatts, 0, MaxPowerGainWatts)} W (budget {payload[3]} W): {(ok ? "accepted" : "refused")}");
+                return ok;
+            }
+            catch (Exception ex)
+            {
+                _logging?.Warn($"Power gain write failed: {ex.Message}");
+                return false;
+            }
+        }
+
         /// <summary>
         /// Set GPU power preset.
         /// OmenMon: Cmd.Default, 0x22
@@ -1789,7 +1844,8 @@ namespace OmenCore.Hardware
         ///
         /// Sends no payload deliberately. The transport rounds input size into buckets and a
         /// zero-length input is a genuinely different framing from a 4-byte zero-filled one, not a
-        /// cosmetic difference - see the note on <see cref="GetKeyboardType"/>.
+        /// cosmetic difference - see the note on <see cref="GetKeyboardType"/>. Only when the empty
+        /// call returns nothing is the query sent again with four zero bytes.
         /// </summary>
         public KeyboardLightingType? GetKeyboardLightingType()
         {
@@ -1800,7 +1856,16 @@ namespace OmenCore.Hardware
                 var result = SendBiosCommand(BiosCmd.Default, CMD_KBD_PLATFORM_INFO, null, 4);
                 if (result == null || result.Length == 0)
                 {
-                    return null;
+                    // Some firmware refuses the empty call and answers the same query sent with four
+                    // zero bytes (reported by the Ohman project on 8BD4, which then read as four zones).
+                    // Read-only, and only tried when the empty call gave nothing.
+                    result = SendBiosCommand(BiosCmd.Default, CMD_KBD_PLATFORM_INFO, new byte[4], 4);
+                    if (result == null || result.Length == 0)
+                    {
+                        return null;
+                    }
+
+                    _logging?.Info("Keyboard lighting topology: the empty call failed; read it with a four-byte zero input");
                 }
 
                 // Signed: None is -1, which arrives as 0xFF.
@@ -3175,6 +3240,7 @@ namespace OmenCore.Hardware
             CMD_FAN_MAX_GET => "FanMaxGet",
             CMD_FAN_MAX_SET => "FanMaxSet",
             CMD_SYSTEM_GET_DATA => "SystemGetData",
+            CMD_POWER_LIMITS_SET => "PowerLimitsSet",
             CMD_GPU_GET_POWER => "GpuGetPower",
             CMD_GPU_SET_POWER => "GpuSetPower",
             CMD_GPU_GET_MODE => "GpuGetMode/GpuGetModeLegacy",

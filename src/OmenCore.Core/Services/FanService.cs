@@ -198,6 +198,16 @@ namespace OmenCore.Services
         internal const int ThermalEmergencyConfirmSamples = 2;
         private int _thermalEmergencySamples;
 
+        // Stalled-fan guard: a fan whose tachometer has shown it spinning this session, and that then reads
+        // 0 rpm for this long while the hottest sensor is at or above FanStallGuardTempC, trips the thermal
+        // emergency (100 % fans) without waiting for the emergency temperature. Fans that never reported a
+        // speed are left out, because some boards read 0 rpm while spinning.
+        internal const double FanStallGuardTempC = 75.0;
+        internal const double FanStallConfirmSeconds = 15.0;
+        private readonly HashSet<int> _tachProvenFans = new();
+        private DateTime _fanStallSince = DateTime.MinValue;
+        private volatile bool _fanStallConfirmed;
+
         // 5.0.1 (GitHub #222): the 40 % floor written on release into an Auto preset was never handed back,
         // so a CPU that idles at or above ThermalSafeReleaseTemp (8940HX: 63-68 C) stayed under manual control
         // indefinitely. The floor now lasts this long, then the BIOS gets the fans back.
@@ -1509,8 +1519,24 @@ namespace OmenCore.Services
         /// run 75-90°C under load. Users reported fans ramping up on Silent.
         /// Only intervene at genuinely dangerous temperatures.
         /// </summary>
+        /// <summary>
+        /// Fan floor for a curve while the CPU temperature is stale (frozen sensor, no live
+        /// replacement). A stuck reading can neither raise the curve nor reach the thermal
+        /// protection thresholds, which is how 88D2 reached _HOT with protection enabled (#274).
+        /// ponytail: one fixed floor; make it a setting if owners report it too loud.
+        /// </summary>
+        internal const double StaleCpuTemperatureFanFloorPercent = 60.0;
+        private bool _cpuTemperatureStale;
+
+        internal static double ApplyStaleCpuTemperatureFloor(double fanPercent, bool cpuTemperatureStale, bool thermalProtectionEnabled) =>
+            cpuTemperatureStale && thermalProtectionEnabled
+                ? Math.Max(fanPercent, StaleCpuTemperatureFanFloorPercent)
+                : fanPercent;
+
         private double ApplySafetyBoundsClamping(double fanPercent, double temperatureC)
         {
+            fanPercent = ApplyStaleCpuTemperatureFloor(fanPercent, _cpuTemperatureStale, _thermalProtectionEnabled);
+
             // Respect the same opt-out CheckThermalProtection already honors — the toggle's own
             // doc comment promises "fans will NEVER be automatically overridden by thermal
             // protection" when disabled, but this method used to apply its emergency/critical
@@ -1965,6 +1991,16 @@ namespace OmenCore.Services
 
                     if (cpuTemp <= 0) cpuTemp = firstTemp;
                     if (gpuTemp <= 0) gpuTemp = secondTemp;
+
+                    var cpuStale = _thermalProvider.CpuTemperatureStale;
+                    if (cpuStale != _cpuTemperatureStale)
+                    {
+                        _cpuTemperatureStale = cpuStale;
+                        if (cpuStale)
+                            _logging.Warn($"CPU temperature is stale ({cpuTemp:F1}°C has not moved through a load change, no live sensor replaced it): fan curves hold at least {StaleCpuTemperatureFanFloorPercent:F0}% until it moves again");
+                        else
+                            _logging.Info("CPU temperature is live again: fan curve floor released");
+                    }
                     
                     var sample = new ThermalSample
                     {
@@ -2005,6 +2041,7 @@ namespace OmenCore.Services
                     var primaryRawRpm = fanCount > 0 ? fanSpeeds[0].Rpm : 0;
                     _lastRawPrimaryFanRpm = fanCount > 0 ? primaryRawRpm : -1;
                     _lastReportedPrimaryFanDutyPercent = fanCount > 0 ? fanSpeeds[0].DutyCyclePercent : -1;
+                    UpdateFanStallState(fanSpeeds.Select(f => f.Rpm).ToList(), DateTime.UtcNow);
 
                     // Resize/initialize confirmation counters when fan count changes
                     if (_fanChangeConfirmCounters == null || _fanChangeConfirmCounters.Count != fanCount)
@@ -2298,6 +2335,48 @@ namespace OmenCore.Services
             return true;
         }
 
+        /// <summary>
+        /// True when a fan that has spun this session now reads 0 rpm. Fans whose tachometer never
+        /// showed a speed are not counted, so a board that always reads 0 cannot trip the guard.
+        /// </summary>
+        internal static bool AnyProvenFanStopped(IReadOnlyList<int> rpms, ISet<int> tachProvenFans)
+        {
+            bool stopped = false;
+            for (int i = 0; i < rpms.Count; i++)
+            {
+                if (rpms[i] > 0)
+                    tachProvenFans.Add(i);
+                else if (tachProvenFans.Contains(i))
+                    stopped = true;
+            }
+            return stopped;
+        }
+
+        /// <summary>True once a stop has lasted FanStallConfirmSeconds.</summary>
+        internal static bool FanStallConfirmed(DateTime stallSince, DateTime now) =>
+            stallSince != DateTime.MinValue && (now - stallSince).TotalSeconds >= FanStallConfirmSeconds;
+
+        /// <summary>True when the stall guard should force full speed: a confirmed stall while warm.</summary>
+        internal static bool ShouldTripFanStallGuard(bool stallConfirmed, double maxTemp) =>
+            stallConfirmed && maxTemp >= FanStallGuardTempC;
+
+        private void UpdateFanStallState(IReadOnlyList<int> rpms, DateTime now)
+        {
+            var stopped = AnyProvenFanStopped(rpms, _tachProvenFans);
+            // A mode switch briefly reads 0 rpm, and diagnostic modes stop fans on purpose.
+            var excused = _diagnosticModeActive || (_fanModeTransitioning && now < _fanTransitionUntil);
+            if (!stopped || excused)
+            {
+                _fanStallSince = DateTime.MinValue;
+                _fanStallConfirmed = false;
+                return;
+            }
+
+            if (_fanStallSince == DateTime.MinValue)
+                _fanStallSince = now;
+            _fanStallConfirmed = FanStallConfirmed(_fanStallSince, now);
+        }
+
         private bool UpdateRpmReadbackUnavailableState(int fanIndex, int dutyPercent, int rawRpm)
         {
             if (fanIndex < 0)
@@ -2398,11 +2477,21 @@ namespace OmenCore.Services
             HandBackExpiredReleaseFloor(now, maxTemp);
 
             _thermalEmergencySamples = maxTemp >= _thermalEmergencyThreshold ? _thermalEmergencySamples + 1 : 0;
-            
-            // Emergency: temps >= configurable threshold (default 95°C) on consecutive polls - max fans
-            if (maxTemp >= _thermalEmergencyThreshold &&
-                (_thermalProtectionActive || ShouldTripThermalEmergency(_thermalEmergencySamples)))
+            var fanStallTrip = ShouldTripFanStallGuard(_fanStallConfirmed, maxTemp);
+
+            // Emergency: temps >= configurable threshold (default 95°C) on consecutive polls - max fans.
+            // A fan stopped while warm counts too: the temperature would only reach the threshold later.
+            if (fanStallTrip ||
+                (maxTemp >= _thermalEmergencyThreshold &&
+                 (_thermalProtectionActive || ShouldTripThermalEmergency(_thermalEmergencySamples))))
             {
+                if (fanStallTrip && !_thermalProtectionActive)
+                {
+                    _logging.Warn($"⚠️ FAN STOPPED: a fan that was spinning has read 0 rpm for {FanStallConfirmSeconds:F0}s at {maxTemp:F0}°C - forcing fans to 100%");
+                    RecordFanCommand("ThermalProtection.FanStall", "100%", true,
+                        $"cpu={cpuTemp:F1}C gpu={gpuTemp:F1}C maxTemp={maxTemp:F1}C stoppedFor={(now - _fanStallSince).TotalSeconds:F0}s");
+                }
+
                 // Reset release timer
                 _thermalBelowReleaseSince = DateTime.MinValue;
                 

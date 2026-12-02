@@ -40,9 +40,8 @@
             MinWidth="220"
             MaxWidth="900"
             MaxHeight="900">
-        <Border.Effect>
-            <DropShadowEffect Color="Black" Opacity="0.65" BlurRadius="24" ShadowDepth="4" Direction="270"/>
-        </Border.Effect>
+        <!-- No DropShadowEffect: the OSD redraws on every update while a game runs, and an effect on
+             the root re-renders the whole overlay off-screen with a blur each time. -->
         
         <StackPanel x:Name="MainPanel" Grid.IsSharedSizeScope="True">
             <StackPanel.LayoutTransform>
@@ -123,7 +122,7 @@
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.UiCPUCLK}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
-                <TextBlock Grid.Column="2" Text="{Binding CpuClockSpeed}" FontSize="12" Foreground="#42A5F5" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="2" Text="{Binding CpuClockSpeed}" FontSize="12" Foreground="{DynamicResource InfoLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
             <!-- GPU Stats -->
@@ -186,7 +185,7 @@
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.UiPKG}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
-                <TextBlock Grid.Column="2" Text="{Binding PackagePower}" FontSize="12" Foreground="#FFA726" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="2" Text="{Binding PackagePower}" FontSize="12" Foreground="{DynamicResource WarningLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
             <!-- Fan Speed -->
@@ -249,7 +248,7 @@
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.UiFT}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
-                <TextBlock Grid.Column="2" Text="{Binding FrametimeDisplay}" FontSize="12" Foreground="#66BB6A" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="2" Text="{Binding FrametimeDisplay}" FontSize="12" Foreground="{DynamicResource SuccessLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
             <!-- Network Latency -->
@@ -272,7 +271,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.UiUP}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding NetworkUpload}" FontSize="12" Foreground="#42A5F5" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                    <TextBlock Text="{Binding NetworkUpload}" FontSize="12" Foreground="{DynamicResource InfoLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                     <TextBlock Text="{x:Static loc:Strings.UiMbps}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 </StackPanel>
             </Grid>
@@ -286,7 +285,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.UiDN}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding NetworkDownload}" FontSize="12" Foreground="#66BB6A" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                    <TextBlock Text="{Binding NetworkDownload}" FontSize="12" Foreground="{DynamicResource SuccessLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                     <TextBlock Text="{x:Static loc:Strings.UiMbps}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 </StackPanel>
             </Grid>

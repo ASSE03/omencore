@@ -9548,10 +9548,10 @@
     <value>Outil de diagnostic/télémétrie HP - suppression sans risque</value>
   </data>
   <data name="CoreHPOMENSoftwareConflictSensitiveUntilOmenCore" xml:space="preserve">
-    <value>Logiciel HP OMEN - sensible aux conflits tant que la ventilation, le RGB et les raccourcis d'OmenCore ne sont pas vérifiés</value>
+    <value>Logiciel HP OMEN - OmenCore n'en a pas besoin, et tant qu'il tourne il peut écraser les réglages de ventilation et d'éclairage d'OmenCore. Vérifiez d'abord la ventilation, l'éclairage et la touche OMEN dans OmenCore sur ce PC, puis supprimez-le</value>
   </data>
   <data name="CoreOMENLightingControlComponentRemoveOnlyAfter" xml:space="preserve">
-    <value>Composant d'éclairage/contrôle OMEN - à supprimer seulement après avoir vérifié l'éclairage du clavier et la touche OMEN dans OmenCore</value>
+    <value>Composant d'éclairage/contrôle OMEN - OmenCore n'en a pas besoin. Vérifiez d'abord l'éclairage du clavier et la touche OMEN dans OmenCore sur ce PC, puis supprimez-le</value>
   </data>
   <data name="CoreHPAudioEnhancementSoftware" xml:space="preserve">
     <value>Logiciel d'amélioration audio HP</value>
@@ -9692,7 +9692,7 @@
     <value>Une restauration manuelle peut être nécessaire.</value>
   </data>
   <data name="CoreNeededForOMENKey" xml:space="preserve">
-    <value>nécessaire pour la touche OMEN</value>
+    <value>peut accaparer la touche OMEN tant qu'il est installé</value>
   </data>
   <data name="CoreMayAffectLightingHandoff" xml:space="preserve">
     <value>peut affecter la reprise de l'éclairage</value>
@@ -9909,5 +9909,17 @@
   </data>
   <data name="UiBrowseEllipsis" xml:space="preserve">
     <value>Parcourir...</value>
+  </data>
+  <data name="UiPowerGainW" xml:space="preserve">
+    <value>Gain de puissance (W) :</value>
+  </data>
+  <data name="UiPowerGainInWatts" xml:space="preserve">
+    <value>Gain de puissance en watts</value>
+  </data>
+  <data name="UiApplyPowerGain" xml:space="preserve">
+    <value>Appliquer le gain de puissance</value>
+  </data>
+  <data name="CsPowerGainAddsUpTo" xml:space="preserve">
+    <value>Ajoute jusqu'à {0} W au budget partagé processeur + carte graphique ({1} W par défaut), dans lequel puise NVIDIA Dynamic Boost.</value>
   </data>
 </root>

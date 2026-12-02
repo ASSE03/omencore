@@ -185,6 +185,10 @@ namespace OmenCore.Localization
         public static string UiApplyEffect => Get(nameof(UiApplyEffect));
         public static string UiApplyGPUModeSwitchRequiresRestart => Get(nameof(UiApplyGPUModeSwitchRequiresRestart));
         public static string UiApplyGPUPowerBoostLevel => Get(nameof(UiApplyGPUPowerBoostLevel));
+        public static string UiApplyPowerGain => Get(nameof(UiApplyPowerGain));
+        public static string UiPowerGainInWatts => Get(nameof(UiPowerGainInWatts));
+        public static string UiPowerGainW => Get(nameof(UiPowerGainW));
+        public static string CsPowerGainAddsUpTo => Get(nameof(CsPowerGainAddsUpTo));
         public static string UiApplyGPUSettings => Get(nameof(UiApplyGPUSettings));
         public static string UiApplyKeyboardColorsOnStartup => Get(nameof(UiApplyKeyboardColorsOnStartup));
         public static string UiApplyLimit => Get(nameof(UiApplyLimit));

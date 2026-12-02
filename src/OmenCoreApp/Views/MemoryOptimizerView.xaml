@@ -47,7 +47,7 @@
                         </Ellipse.Style>
                     </Ellipse>
                     <TextBlock Text="{Binding StatusMessage}" 
-                               Foreground="#9CA3AF" 
+                               Foreground="{DynamicResource TextTertiaryBrush}" 
                                FontSize="12"
                                VerticalAlignment="Center"/>
                 </StackPanel>
@@ -103,7 +103,7 @@
 
                         <TextBlock Grid.Column="1" 
                                    FontSize="14" 
-                                   Foreground="#9CA3AF"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
                                    VerticalAlignment="Center">
                             <Run Text="{Binding UsedPhysicalGB, Mode=OneWay}"/>
                             <Run Text=" / "/>
@@ -144,7 +144,7 @@
                         <!-- Available -->
                         <Border Grid.Column="0" Style="{StaticResource Omen.Card.Utility}" Margin="0,0,8,0">
                             <StackPanel>
-                                <TextBlock Text="{x:Static loc:Strings.UiAvailable}" FontSize="11" Foreground="#6B7280"/>
+                                <TextBlock Text="{x:Static loc:Strings.UiAvailable}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock Text="{Binding AvailablePhysicalGB}" 
                                            FontSize="16" FontWeight="Bold" Foreground="#00C8C8"/>
                             </StackPanel>
@@ -153,7 +153,7 @@
                         <!-- Cache -->
                         <Border Grid.Column="1" Style="{StaticResource Omen.Card.Utility}" Margin="4,0,4,0">
                             <StackPanel>
-                                <TextBlock Text="{x:Static loc:Strings.UiSystemCache}" FontSize="11" Foreground="#6B7280"/>
+                                <TextBlock Text="{x:Static loc:Strings.UiSystemCache}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock FontSize="16" FontWeight="Bold" Foreground="#A78BFA">
                                     <Run Text="{Binding SystemCacheMB, Mode=OneWay}"/>
                                     <Run Text="{x:Static loc:Strings.UiMB}"/>
@@ -164,7 +164,7 @@
                         <!-- Commit -->
                         <Border Grid.Column="2" Style="{StaticResource Omen.Card.Utility}" Margin="4,0,4,0">
                             <StackPanel>
-                                <TextBlock Text="{x:Static loc:Strings.UiCommit}" FontSize="11" Foreground="#6B7280"/>
+                                <TextBlock Text="{x:Static loc:Strings.UiCommit}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock Text="{Binding CommitText}" 
                                            FontSize="16" FontWeight="Bold" Foreground="#F97316"/>
                             </StackPanel>
@@ -173,7 +173,7 @@
                         <!-- Page File -->
                         <Border Grid.Column="3" Style="{StaticResource Omen.Card.Utility}" Margin="8,0,0,0">
                             <StackPanel>
-                                <TextBlock Text="{x:Static loc:Strings.UiPageFile}" FontSize="11" Foreground="#6B7280"/>
+                                <TextBlock Text="{x:Static loc:Strings.UiPageFile}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock Text="{Binding PageFileText}" 
                                            FontSize="16" FontWeight="Bold" Foreground="#38BDF8"/>
                             </StackPanel>
@@ -192,7 +192,7 @@
                         <TextBlock Grid.Column="0"
                                    Text="{Binding LastCleanResult}" 
                                    FontSize="12" 
-                                   Foreground="#6B7280"
+                                   Foreground="{DynamicResource TextMutedBrush}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
                                    Visibility="{Binding HasLastCleanResult, Converter={StaticResource BoolToVisibility}}"/>
@@ -251,9 +251,9 @@
                                             MaxValue="100"
                                             ShowEndDot="True"
                                             Visibility="{Binding HasMemoryHistory, Converter={StaticResource BoolToVisibility}}"/>
-                        <TextBlock Text="{Binding MemoryTrendSummary}" FontSize="12" Foreground="#9CA3AF" Margin="0,10,0,0" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding PhysicalMemorySummary}" FontSize="11" Foreground="#6B7280" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding VirtualMemorySummary}" FontSize="11" Foreground="#6B7280" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding MemoryTrendSummary}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding PhysicalMemorySummary}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding VirtualMemorySummary}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
@@ -325,7 +325,7 @@
                             <StackPanel>
                                 <TextBlock Text="{x:Static loc:Strings.UiTrimWorkingSets}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{x:Static loc:Strings.UiReleasesUnusedMemoryFromAllProcesses}" 
-                                           FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource SuccessBadge}" Margin="0,4,0,0">
                                     <TextBlock Text="{x:Static loc:Strings.UiSafe}" FontSize="10" Foreground="{StaticResource SuccessBrush}"/>
                                 </Border>
@@ -347,7 +347,7 @@
                             <StackPanel>
                                 <TextBlock Text="{x:Static loc:Strings.UiPurgeStandbyList}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{x:Static loc:Strings.UiRemovesCachedPagesFromStandbyMemory}" 
-                                           FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource WarningBadge}" Margin="0,4,0,0">
                                     <TextBlock Text="{x:Static loc:Strings.UiMediumMayCauseBriefStutter}" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
                                 </Border>
@@ -369,7 +369,7 @@
                             <StackPanel>
                                 <TextBlock Text="{x:Static loc:Strings.UiFlushFileCache}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{x:Static loc:Strings.UiFlushesTheSystemFileCache}" 
-                                           FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource WarningBadge}" Margin="0,4,0,0">
                                     <TextBlock Text="{x:Static loc:Strings.UiMediumMaySlowFileAccessTemporarily}" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
                                 </Border>
@@ -391,7 +391,7 @@
                             <StackPanel>
                                 <TextBlock Text="{x:Static loc:Strings.UiFlushModifiedPages}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{x:Static loc:Strings.UiWritesModifiedPagesToDiskAndFrees}" 
-                                           FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource WarningBadge}" Margin="0,4,0,0">
                                     <TextBlock Text="{x:Static loc:Strings.UiMediumDiskIOBurst}" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
                                 </Border>
@@ -413,7 +413,7 @@
                             <StackPanel>
                                 <TextBlock Text="{x:Static loc:Strings.UiCombineMemoryPages}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{x:Static loc:Strings.UiMergesIdenticalMemoryPagesWindows10}" 
-                                           FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource SuccessBadge}" Margin="0,4,0,0">
                                     <TextBlock Text="{x:Static loc:Strings.UiSafe}" FontSize="10" Foreground="{StaticResource SuccessBrush}"/>
                                 </Border>
@@ -452,46 +452,46 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.UiProcesses}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,0,0,8"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ProcessCount}" 
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:Strings.UiThreads}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,0,0,8"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ThreadCount}" 
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:Strings.UiHandles}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,0,0,8"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding HandleCount}" 
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:Strings.UiKernelNonPaged}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,0,0,8"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="3" Grid.Column="1" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8">
                                 <Run Text="{Binding KernelNonPagedMB, Mode=OneWay}"/>
                                 <Run Text="{x:Static loc:Strings.UiMB}"/>
                             </TextBlock>
 
                             <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:Strings.UiSystemCache}" 
-                                       FontSize="13" Foreground="#9CA3AF"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}"/>
                             <TextBlock Grid.Row="4" Grid.Column="1" FontSize="13" FontWeight="SemiBold" Foreground="White">
                                 <Run Text="{Binding SystemCacheMB, Mode=OneWay}"/>
                                 <Run Text="{x:Static loc:Strings.UiMB}"/>
                             </TextBlock>
 
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static loc:Strings.UiStandbyList}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,8,0,0"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding StandbyListText}"
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0"/>
 
                             <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static loc:Strings.UiModifiedPages}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,8,0,0"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ModifiedPageListText}"
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0"/>
 
                             <TextBlock Grid.Row="7" Grid.Column="0" Text="{x:Static loc:Strings.UiCompressedMemory}" 
-                                       FontSize="13" Foreground="#9CA3AF" Margin="0,8,0,0"/>
+                                       FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding CompressedMemoryText}"
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0"/>
                         </Grid>
@@ -514,7 +514,7 @@
                                     <TextBlock Text="{x:Static loc:Strings.UiAutomaticMemoryCleaning}" 
                                                FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                     <TextBlock Text="{x:Static loc:Strings.UiRunsSmartCleanWhenRAMUsageExceeds}" 
-                                               FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                               FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <ToggleButton Grid.Column="1" 
                                               Style="{StaticResource Omen.Toggle.Switch}"
@@ -529,7 +529,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="150"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Static loc:Strings.UiAdaptiveProfile}" FontSize="12" Foreground="#9CA3AF" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.UiAdaptiveProfile}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                                     <ComboBox Grid.Column="1"
                                               ItemsSource="{Binding AutoCleanProfileOptions}"
                                               SelectedItem="{Binding SelectedAutoCleanProfile, Mode=TwoWay}"
@@ -541,7 +541,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Static loc:Strings.UiUsageThreshold}" FontSize="12" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{x:Static loc:Strings.UiUsageThreshold}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding AutoCleanThresholdText}" 
                                                FontSize="12" FontWeight="SemiBold" Foreground="#00C8C8"/>
                                 </Grid>
@@ -555,7 +555,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Static loc:Strings.UiMinimumGapBetweenCleans}" FontSize="12" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{x:Static loc:Strings.UiMinimumGapBetweenCleans}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding AutoCleanCooldownText}"
                                                FontSize="12" FontWeight="SemiBold" Foreground="#00C8C8"/>
                                 </Grid>
@@ -566,11 +566,11 @@
                                         Margin="0,4,0,0"/>
                                 <TextBlock Text="{x:Static loc:Strings.UiSetTo0ToUseTheSelected}"
                                            FontSize="11"
-                                           Foreground="#6B7280"
+                                           Foreground="{DynamicResource TextMutedBrush}"
                                            TextWrapping="Wrap"
                                            Margin="0,6,0,0"/>
 
-                                <TextBlock Text="{Binding AutoCleanCheckIntervalText}" FontSize="11" Foreground="#6B7280" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding AutoCleanCheckIntervalText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0"/>
 
                                 <Border Background="#101827" BorderBrush="#24324A" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,12,0,0">
                                     <Grid>
@@ -585,7 +585,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"/>
                                             <TextBlock Text="{Binding GameAwareQuietWindowSummary}"
                                                        FontSize="11"
-                                                       Foreground="#9CA3AF"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}"
                                                        TextWrapping="Wrap"
                                                        Margin="0,3,12,0"/>
                                         </StackPanel>
@@ -608,7 +608,7 @@
                                     <TextBlock Text="{x:Static loc:Strings.UiPeriodicMemoryCleaning}" 
                                                FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                     <TextBlock Text="{x:Static loc:Strings.UiRunsSmartCleanAutomaticallyEveryNMinutes}" 
-                                               FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                                               FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <ToggleButton Grid.Column="1" 
                                               Style="{StaticResource Omen.Toggle.Switch}"
@@ -622,7 +622,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Static loc:Strings.UiCleanInterval}" FontSize="12" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{x:Static loc:Strings.UiCleanInterval}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding CleanEveryMinutesText}" 
                                                FontSize="12" FontWeight="SemiBold" Foreground="#00C8C8"/>
                                 </Grid>
@@ -644,9 +644,9 @@
                             <TextBlock Text="{x:Static loc:Strings.UiWorkingSetExclusions}"
                                        FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                             <TextBlock Text="{x:Static loc:Strings.UiExcludedProcessesAreSkippedDuringWorkingSet}"
-                                        FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                        FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
                             <TextBlock Text="{x:Static loc:Strings.UiTipRightClickAProcessInTop}"
-                                       FontSize="11" Foreground="#6B7280" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
@@ -699,7 +699,7 @@
                                 <TextBlock Text="{x:Static loc:Strings.UiMemoryCompression}"
                                            FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{Binding MemoryCompressionStatusText}"
-                                           FontSize="12" Foreground="#9CA3AF" Margin="0,4,0,0"/>
+                                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <Button Grid.Column="1"
@@ -719,17 +719,17 @@
 
                     <Border Style="{StaticResource Omen.Card.Utility}">
                         <StackPanel>
-                            <TextBlock Foreground="#9CA3AF" FontSize="12" TextWrapping="Wrap" LineHeight="20">
+                            <TextBlock Foreground="{DynamicResource TextTertiaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="20">
                                 <Run FontWeight="SemiBold" Foreground="#00C8C8">Smart Clean</Run>
                                 <Run Text="{x:Static loc:Strings.UiTrimsProcessWorkingSetsPurgesLowPriority}"/>
                             </TextBlock>
 
-                            <TextBlock Foreground="#9CA3AF" FontSize="12" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0">
+                            <TextBlock Foreground="{DynamicResource TextTertiaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0">
                                 <Run FontWeight="SemiBold" Foreground="#A78BFA">Deep Clean</Run>
                                 <Run Text="{x:Static loc:Strings.UiAdditionallyPurgesAllStandbyPagesFlushesThe}"/>
                             </TextBlock>
 
-                            <TextBlock Foreground="#6B7280" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"><Run Text="{x:Static loc:Strings.UiMemoryIsCleanedUsingWindowsNativeAPI}"/></TextBlock>
+                            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"><Run Text="{x:Static loc:Strings.UiMemoryIsCleanedUsingWindowsNativeAPI}"/></TextBlock>
                         </StackPanel>
                     </Border>
                 </StackPanel>

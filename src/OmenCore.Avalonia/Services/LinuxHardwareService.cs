@@ -223,7 +223,8 @@ public class LinuxHardwareService : IHardwareService, IDisposable
             Directory.Exists(HWMON_BASE) || Directory.Exists(HP_WMI_PATH),
             IsUnsafeEcModel(),
             await ReadDmiStringAsync("product_name"),
-            await ReadDmiStringAsync("board_name"));
+            await ReadDmiStringAsync("board_name"),
+            hasPwmDuty: LinuxSysfsPathMap.ResolveHpWmiPwmPath(1) != null && LinuxSysfsPathMap.ResolveHpWmiPwmEnablePath(1) != null);
         _capabilities.SupportsFanControl = capabilityAssessment.SupportsManualFanControl;
         _capabilities.SupportsFanSurface = capabilityAssessment.SupportsManualFanControl || capabilityAssessment.SupportsProfileControl || capabilityAssessment.SupportsTelemetry;
         _capabilities.SupportsPerformanceProfiles = capabilityAssessment.SupportsProfileControl || ResolvePowerProfilesCtlPath() != null;
@@ -236,9 +237,14 @@ public class LinuxHardwareService : IHardwareService, IDisposable
         // Check keyboard backlight and writable brightness endpoint. Resolves either the
         // "hp::kbd_backlight" or "hp_omen::kbd_backlight" LED class - see ResolveBacklightDirectory.
         var backlightDir = ResolveBacklightDirectory();
-        _capabilities.HasKeyboardBacklight = backlightDir != null;
+        // The DKMS hp-wmi driver exposes four-zone lighting as hp-wmi/fourzone_color and
+        // fourzone_brightness with no LED class directory (board 8901, Discord), which the CLI
+        // already drove; count those too so the GUI shows its lighting card.
+        _capabilities.HasKeyboardBacklight = backlightDir != null
+            || LinuxSysfsPathMap.HasFourZoneColor || LinuxSysfsPathMap.HasFourZoneBrightness;
         var keyboardBrightnessPath = Path.Combine(backlightDir ?? LinuxSysfsPathMap.KeyboardBacklightPath, "brightness");
-        _capabilities.SupportsKeyboardBrightness = _capabilities.HasKeyboardBacklight && File.Exists(keyboardBrightnessPath);
+        _capabilities.SupportsKeyboardBrightness = LinuxSysfsPathMap.HasFourZoneBrightness
+            || (backlightDir != null && File.Exists(keyboardBrightnessPath));
         _capabilities.KeyboardBrightnessReason = _capabilities.SupportsKeyboardBrightness
             ? string.Empty
             : "Keyboard brightness sysfs path was not detected on this kernel/board.";
@@ -275,7 +281,8 @@ public class LinuxHardwareService : IHardwareService, IDisposable
         // "hp_omen::kbd_backlight" LED class name doesn't contain "zone"/"multicolor", and
         // its zone_colors file isn't multi_intensity/multi_index). Source: openomen (GPLv3) -
         // documented sysfs paths, reimplemented independently; see CHANGELOG_v4.1.7.md.
-        if (LinuxSysfsPathMap.HasRgbZonesDir ||
+        if (LinuxSysfsPathMap.HasFourZoneColor ||
+            LinuxSysfsPathMap.HasRgbZonesDir ||
             LinuxSysfsPathMap.HasKeyboardLedsFile ||
             File.Exists(Path.Combine(LinuxSysfsPathMap.KeyboardBacklightPathAlt, "zone_colors")))
         {
@@ -687,6 +694,11 @@ public class LinuxHardwareService : IHardwareService, IDisposable
                     return;
                 }
 
+                if (TryWriteHwmonPwmDuty(1, clamped))
+                {
+                    return;
+                }
+
                 var fanTargetPath = ResolveHwmonFanTargetPath(1);
                 if (fanTargetPath != null && FanTargetRpm(fanTargetPath, clamped) is int targetRpm)
                 {
@@ -740,6 +752,11 @@ public class LinuxHardwareService : IHardwareService, IDisposable
                 if (File.Exists(HP_WMI_FAN2_OUTPUT))
                 {
                     await File.WriteAllTextAsync(HP_WMI_FAN2_OUTPUT, clamped.ToString());
+                    return;
+                }
+
+                if (TryWriteHwmonPwmDuty(2, clamped))
+                {
                     return;
                 }
 
@@ -823,6 +840,14 @@ public class LinuxHardwareService : IHardwareService, IDisposable
 
         await ExecuteWithIoLockAsync(async () =>
         {
+            // DKMS hp-wmi four-zone brightness node: same write as the CLI.
+            if (LinuxSysfsPathMap.HasFourZoneBrightness)
+            {
+                if (!new LinuxKeyboardController().SetBrightness(brightness))
+                    throw new InvalidOperationException("Failed to set keyboard brightness through hp-wmi/fourzone_brightness.");
+                return;
+            }
+
             var backlightDir = ResolveBacklightDirectory() ?? LinuxSysfsPathMap.KeyboardBacklightPath;
             var maxPath = Path.Combine(backlightDir, "max_brightness");
             var brightnessPath = Path.Combine(backlightDir, "brightness");
@@ -854,6 +879,15 @@ public class LinuxHardwareService : IHardwareService, IDisposable
 
         await ExecuteWithIoLockAsync(async () =>
         {
+            // DKMS hp-wmi four-zone colour node: same write as the CLI, including raising the
+            // brightness gate so a colour write doesn't leave the keyboard dark.
+            if (LinuxSysfsPathMap.HasFourZoneColor)
+            {
+                if (!new LinuxKeyboardController().SetAllZonesColor(r, g, b))
+                    throw new InvalidOperationException("Failed to set keyboard color through hp-wmi/fourzone_color.");
+                return;
+            }
+
             var backlightDir = ResolveBacklightDirectory();
             var multiIntensityPath = backlightDir != null ? Path.Combine(backlightDir, "multi_intensity") : null;
             var colorPath = backlightDir != null ? Path.Combine(backlightDir, "color") : null;
@@ -1027,6 +1061,43 @@ public class LinuxHardwareService : IHardwareService, IDisposable
             return false;
         }
     }
+
+    /// <summary>
+    /// Manual duty through hwmon (pwmN_enable=1, pwmN 1..255), the path the CLI already drives. Tried
+    /// before fanN_target: on the 8D40 driver a target write left the fans on the old manual duty
+    /// (pwm1 153, 60 %), so Aggressive plateaued at 3600 RPM of a 6000 RPM maximum (GitHub #248).
+    /// 0 % hands the fan back to automatic control, as the CLI does.
+    /// </summary>
+    private static bool TryWriteHwmonPwmDuty(int fanIndex, int percent)
+    {
+        var pwmPath = LinuxSysfsPathMap.ResolveHpWmiPwmPath(fanIndex);
+        var enablePath = LinuxSysfsPathMap.ResolveHpWmiPwmEnablePath(fanIndex)
+                         ?? LinuxSysfsPathMap.ResolveHpWmiPwmEnablePath(1);
+        if (pwmPath == null || enablePath == null)
+        {
+            return false;
+        }
+
+        try
+        {
+            if (percent <= 0)
+            {
+                File.WriteAllText(enablePath, "2");
+                return true;
+            }
+
+            File.WriteAllText(enablePath, "1");
+            File.WriteAllText(pwmPath, PwmDuty(percent).ToString());
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static int PwmDuty(int percent) =>
+        Math.Clamp((int)Math.Round(Math.Clamp(percent, 1, 100) * 255.0 / 100.0), 1, 255);
 
     private static async Task TryEnableManualFanOverrideAsync()
     {
