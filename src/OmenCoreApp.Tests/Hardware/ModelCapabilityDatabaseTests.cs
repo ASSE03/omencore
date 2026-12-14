@@ -883,7 +883,9 @@ namespace OmenCoreApp.Tests.Hardware
             caps.RequiredCpuVendor.Should().Be(CpuUndervoltProviderFactory.CpuVendor.Intel,
                 "8C2F already guards against this exact board's WMI name pattern matching its AMD-only profile");
             caps.SupportsFanControlWmi.Should().BeTrue();
-            caps.SupportsFanCurves.Should().BeFalse("not exercised in the #211 export");
+            caps.SupportsFanCurves.Should().BeTrue("#279: Guided Fan Verification 6/6 on 5.0.4");
+            caps.SupportsGpuPowerBoost.Should().BeFalse("no evidence that it works on this board");
+            caps.HasMuxSwitch.Should().BeFalse("no evidence that it works on this board");
             caps.UserVerified.Should().BeFalse();
         }
 
@@ -1081,6 +1083,37 @@ namespace OmenCoreApp.Tests.Hardware
             var listedIds = new[] { "84DA", "8572", "8607", "8746", "8788", "8A17", "8A42", "8A4C", "8BAA", "8C78", "8D3F", "8F1C", "8A3D", "8B2F", "8DE1", "8E5C" };
             foreach (var id in listedIds)
                 ModelCapabilityDatabase.IsKnownModel(id).Should().BeFalse($"{id} has an exact entry, so it should leave the listed-boards table");
+        }
+
+        [Theory]
+        [InlineData("8BAC", OmenModelFamily.OMEN16)]
+        [InlineData("8C9D", OmenModelFamily.Victus)]
+        public void OhmanOwnerVerifiedBoards_HaveCurvesAndNoUnprovenExtras(string id, OmenModelFamily family)
+        {
+            var caps = ModelCapabilityDatabase.GetCapabilities(id);
+            caps.ProductId.Should().Be(id);
+            caps.Family.Should().Be(family);
+            caps.SupportsFanCurves.Should().BeTrue();
+            caps.SupportsFanControlEc.Should().BeFalse();
+            caps.HasFourZoneRgb.Should().BeTrue("colour control stays on; the zone count comes from the firmware");
+            caps.HasMuxSwitch.Should().BeFalse();
+            caps.SupportsGpuPowerBoost.Should().BeFalse();
+            caps.UserVerified.Should().BeFalse();
+        }
+
+        [Fact]
+        public void Omen16C0Amd_8902_FromIssue285_HasExactEntry()
+        {
+            ModelCapabilityDatabase.GetListedBoard("8902").Should().BeNull("an exact entry replaced the listed-board fallback");
+            var caps = ModelCapabilityDatabase.GetCapabilities("8902");
+            caps.ProductId.Should().Be("8902");
+            caps.Family.Should().Be(OmenModelFamily.OMEN16);
+            caps.SupportsFanCurves.Should().BeTrue();
+            caps.HasFourZoneRgb.Should().BeTrue();
+            caps.FanZoneCount.Should().Be(2);
+            caps.HasMuxSwitch.Should().BeFalse();
+            caps.SupportsGpuPowerBoost.Should().BeFalse();
+            caps.UserVerified.Should().BeFalse();
         }
 
         [Theory]

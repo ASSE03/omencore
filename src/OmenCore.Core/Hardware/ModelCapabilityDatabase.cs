@@ -2391,7 +2391,7 @@ namespace OmenCore.Hardware
                 Family = OmenModelFamily.Victus,
                 SupportsFanControlWmi = true,
                 SupportsFanControlEc = false,
-                SupportsFanCurves = false,
+                SupportsFanCurves = true, // #279: Guided Fan Verification 6/6 on 5.0.4 (fan-level evidence)
                 FanZoneCount = 2,
                 SupportsRpmReadback = false, // #211 export: RPM is the V1 fan level x100 (estimated), no tachometer read
                 HasMuxSwitch = false,
@@ -2400,7 +2400,7 @@ namespace OmenCore.Hardware
                 HasFourZoneRgb = false,
                 HasKeyboardBacklight = true,
                 UserVerified = false,
-                Notes = "GitHub #211 (2026-09-24) — Victus 16-r0xxx Intel, ProductId 8BBE (RTX 4060, BIOS F.31). Previously resolved only via Family fallback (see #172, #198). WMI fan control and V1 thermal policy confirmed live in this export; fan curves, GPU boost, RGB and undervolt are unconfirmed and left conservative. RequiredCpuVendor=Intel mirrors the guard 8C2F already carries for this board, from the other direction."
+                Notes = "GitHub #211 (2026-09-24) — Victus 16-r0xxx Intel, ProductId 8BBE (RTX 4060, BIOS F.31). Previously resolved only via Family fallback (see #172, #198). WMI fan control and V1 thermal policy confirmed live in this export; fan curves, GPU boost, RGB and undervolt are unconfirmed and left conservative. RequiredCpuVendor=Intel mirrors the guard 8C2F already carries for this board, from the other direction. GitHub #279 (2026-12-01): i5-13500H, RTX 4060, BIOS F.26, 5.0.4: Guided Fan Verification 6/6, 88/100 (fan-level evidence), so curves are on; GPU boost and MUX stay off (WMI answering is not evidence they work). ACPI zone TZ00_0 reads a static 27.9 C here and is kept from CPU authority by the cooler-zone window."
             });
 
             // GitHub #227 (ZycoJiun, 2026-10-12): Victus 16-r0xxx Intel with its own board ID. Until now it resolved by model name to
@@ -2732,6 +2732,69 @@ namespace OmenCore.Hardware
                 HasKeyboardBacklight = true,
                 UserVerified = false,
                 Notes = "Owner verification on the Ohman project (P4R1H/Ohman #65, 2026-09), Ryzen 9 5900HX + RTX 3070 Laptop, BIOS F.27. Firmware: thermal policy V1, software fan control yes, 2 fans, fan table top level 57, keyboard type 2 (four zones), no graphics switching offered (0x52 refused). The owner confirmed modes, Max, manual levels, a dragged curve, power gain, lighting effects and fans back to normal after exit; the four zone colours work but did not line up with the physical zones in that app. No OmenCore report yet. GPU Power Boost stays off until one confirms it."
+            });
+
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8902",
+                ModelName = "OMEN by HP Laptop 16-c0xxx (2021) AMD, Radeon RX 6600M",
+                ModelYear = 2021,
+                Family = OmenModelFamily.OMEN16,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "GitHub #285 (ivano852-sudo, 2026-12), Ryzen 7 5800H + Radeon RX 6600M, BIOS F.27, OmenCore 5.0.4. Firmware: thermal policy V1, 2 fans, fan table top level 55, keyboard topology FourZoneWithoutNumpad (0x02); WMI colour writes read back correctly. The owner saw modes switch and a curve change fan behaviour; Guided Fan Verification readback lagged the targets (level estimates only, no tachometer). Sibling of 8912 (16-c0 AMD, NVIDIA). MUX and GPU Power Boost stay off until an owner confirms them."
+            });
+
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8BAC",
+                ModelName = "OMEN by HP Gaming Laptop 16-wf0xxx (2023) Intel",
+                ModelYear = 2023,
+                Family = OmenModelFamily.OMEN16,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "Owner verification on the Ohman project (P4R1H/Ohman #172, 2026-12), BIOS F.28, on Linux. Firmware: thermal policy V1, 2 fans, fan table top level 62 (about 6200 rpm); Max reached 6000/6300 rpm, manual 50% held about 3100 rpm, a dragged curve and four keyboard zones worked. The OMEN 2018-2022 EC map does not fit this board (fan readings of 18000+ rpm), so EC fan control stays off. No OmenCore report yet. MUX and GPU Power Boost stay off until an owner confirms them."
+            });
+
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8C9D",
+                ModelName = "Victus by HP Gaming Laptop 16-s1xxx (2024) AMD",
+                ModelYear = 2024,
+                Family = OmenModelFamily.Victus,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "Owner verification on the Ohman project (P4R1H/Ohman #175, 2026-12), Ryzen 5 8645HS + RTX 3050 6GB, BIOS F.18. Firmware: thermal policy V1 (eco and balanced share mode byte 0x30), 2 fans, one-zone keyboard lighting. The owner confirmed modes, Max, manual levels, a dragged curve, lighting and fans back to normal after exit. Same series as 8C9C (#283). No OmenCore report yet. MUX and GPU Power Boost stay off until an owner confirms them."
             });
 
             AddModel(new ModelCapabilities
@@ -3108,7 +3171,6 @@ namespace OmenCore.Hardware
             ("88FF", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8900", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8901", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
-            ("8902", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8917", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8918", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8949", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),

@@ -92,7 +92,8 @@ namespace OmenCore.Services
         /// have working colour through the V1 path. The model year gate matters for the same reason:
         /// the 2019 OMEN 15-dh0 (8600) is declared backlight-only conservatively, and boards that
         /// predate the topology command can answer 0 simply because they don't implement it. Every
-        /// 2021+ BacklightOnly entry is a Victus, whose keyboards really are single-colour.
+        /// 2021+ BacklightOnly entry is a Victus, whose keyboards really are single-colour, or the
+        /// OMEN 16-wf1 8C77, whose owner confirmed a white-only backlight (#289).
         /// </summary>
         internal static bool ShouldSuppressColorControl(
             KeyboardMethod? databasePreferredMethod,
@@ -172,7 +173,10 @@ namespace OmenCore.Services
         /// <summary>
         /// Check if experimental EC keyboard writes are enabled and allowed.
         /// </summary>
-        private bool IsExperimentalEcEnabled => _configService?.Config?.ExperimentalEcKeyboardEnabled ?? false;
+        private bool IsExperimentalEcEnabled => !_ecKeyboardWritesBlocked && (_configService?.Config?.ExperimentalEcKeyboardEnabled ?? false);
+
+        // #283: on 8C9C the EC writes turned the backlight off until an EC reset. Beats the user's setting.
+        private bool _ecKeyboardWritesBlocked;
 
         private bool IsEcKeyboardWriteAllowed()
         {
@@ -229,6 +233,12 @@ namespace OmenCore.Services
             catch (Exception ex)
             {
                 _logging.Warn($"V2 keyboard engine init failed: {ex.Message}. Falling back to V1 logic.");
+            }
+
+            _ecKeyboardWritesBlocked = _v2Service?.ModelConfig?.EcKeyboardWritesBlocked == true;
+            if (_ecKeyboardWritesBlocked && _configService?.Config?.ExperimentalEcKeyboardEnabled == true)
+            {
+                _logging.Warn("Experimental EC keyboard writes are on in Settings but blocked on this board: they can turn the backlight off. Using WMI instead.");
             }
 
             InitializeBackends();
@@ -447,6 +457,13 @@ namespace OmenCore.Services
         /// Respects PreferredKeyboardBackend setting.
         /// NOTE: forceEcAccess requires ExperimentalEcKeyboardEnabled=true in settings (dangerous).
         /// </summary>
+        /// <summary>
+        /// The last four colours handed to <see cref="SetAllZoneColors"/>, in the caller's order, or null before the
+        /// first call. Sync All RGB, reactive lighting and profiles paint the keyboard without touching the saved
+        /// Lighting-page colours, so a temporary pattern restores this rather than the config (#225).
+        /// </summary>
+        public Color[]? LastRequestedZoneColors { get; private set; }
+
         public async Task SetAllZoneColors(Color[] zoneColors, bool forceEcAccess = false)
         {
             if (zoneColors.Length < 4)
@@ -454,6 +471,8 @@ namespace OmenCore.Services
                 _logging.Warn("SetAllZoneColors requires 4 colors");
                 return;
             }
+
+            LastRequestedZoneColors = zoneColors[..4];
 
             try
             {
@@ -553,7 +572,7 @@ namespace OmenCore.Services
                         _logging.Info($"✓ Applied keyboard zone colors: Z1=#{v1OrderedColors[0].R:X2}{v1OrderedColors[0].G:X2}{v1OrderedColors[0].B:X2}, Z2=#{v1OrderedColors[1].R:X2}{v1OrderedColors[1].G:X2}{v1OrderedColors[1].B:X2}, Z3=#{v1OrderedColors[2].R:X2}{v1OrderedColors[2].G:X2}{v1OrderedColors[2].B:X2}, Z4=#{v1OrderedColors[3].R:X2}{v1OrderedColors[3].G:X2}{v1OrderedColors[3].B:X2}");
                         
                         // Tip for users if WMI doesn't visually work
-                        if (!IsExperimentalEcEnabled)
+                        if (!IsExperimentalEcEnabled && !_ecKeyboardWritesBlocked)
                         {
                             _logging.Info("💡 TIP: If keyboard colors don't change, try EC backend in Settings > Hardware");
                         }

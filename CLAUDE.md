@@ -102,6 +102,9 @@ dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualif
   `HpWmiBios.ReleaseMaxAndHandBackToBios()` — a bare `SetFanMax(false)` has left V1 boards pinned.
   Anything that sets Max outside `WmiFanController` must run inside `FanService.EnterDiagnosticMode()`
   and restore the preset afterwards (see fan cleaning, guided verification).
+- **Desktop fan writes are blocked in `HpWmiBios.SendBiosCommand`** through `DesktopFanWriteGuard`, so paths that never
+  build capabilities (`--restore-fans`) are covered. The installer repeats the check (`IsDesktopPC`) because an upgrade
+  runs the old exe. EC and OGH fan writers need their own check (see `FanCleaningService`).
 - **Fan count**: a firmware count that was actually read (`HpWmiBios.FanCountFromFirmware`) beats an
   *unverified* database entry with fewer fans. Never trust the bare default of 2.
 - **Backlight-only keyboards**: colour is suppressed only when the database AND firmware topology agree,
@@ -114,7 +117,7 @@ dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualif
 
 ## Versioning & docs
 
-- Current released: **5.0.4** (2026-12-01); 5.0.3 was released 2026-11-26, 5.0.2 on 2026-11-23, 5.0.1 on 2026-11-15 and 5.0.0 on 2026-11-13. Release notes are in `docs/CHANGELOG_v5.0.4.md`, `docs/CHANGELOG_v5.0.3.md`, `docs/CHANGELOG_v5.0.2.md`, `docs/CHANGELOG_v5.0.1.md` and `docs/CHANGELOG_v5.0.0.md`.
+- Current released: **5.0.5** (2026-12-14); 5.0.4 was released 2026-12-01, 5.0.3 on 2026-11-26, 5.0.2 on 2026-11-23, 5.0.1 on 2026-11-15 and 5.0.0 on 2026-11-13. Release notes are in `docs/CHANGELOG_v5.0.5.md`, `docs/CHANGELOG_v5.0.4.md`, `docs/CHANGELOG_v5.0.3.md`, `docs/CHANGELOG_v5.0.2.md`, `docs/CHANGELOG_v5.0.1.md` and `docs/CHANGELOG_v5.0.0.md`.
   The 5.0.0 cycle is tracked in `docs/ROADMAP_v5.0.0.md`: section 5 is the definition of done (and what shipped short
   of it), section 6 the work packages, section 7 the open-issue index. The items it moved out (signing, privilege
   split, full translation) are the next cycle's starting list.

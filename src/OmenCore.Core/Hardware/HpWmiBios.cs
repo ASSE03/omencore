@@ -1095,6 +1095,10 @@ namespace OmenCore.Hardware
                 _ => mode
             };
 
+        /// <summary>The commands that change fan behaviour. Every caller goes through SendBiosCommand, which refuses these on desktops.</summary>
+        internal static bool IsFanWrite(BiosCmd command, uint commandType) =>
+            command == BiosCmd.Default && commandType is CMD_FAN_SET_LEVEL or CMD_FAN_MODE_SET or CMD_FAN_MAX_SET;
+
         public bool SetFanMode(FanMode mode)
         {
             mode = ForThermalPolicy(mode, ThermalPolicy);
@@ -2807,6 +2811,12 @@ namespace OmenCore.Hardware
         /// <returns>Output data bytes or empty array on success, null on failure</returns>
         private byte[]? SendBiosCommand(BiosCmd command, uint commandType, byte[]? inData, byte outDataSize)
         {
+            if (IsFanWrite(command, commandType) && DesktopFanWriteGuard.IsBlocked)
+            {
+                _logging?.Warn($"Fan write 0x{commandType:X2} not sent: fan writes are disabled on desktops.");
+                return null;
+            }
+
             // Use legacy WMI if it was already determined to work
             if (_useLegacyWmi)
             {
@@ -2841,11 +2851,11 @@ namespace OmenCore.Hardware
                 }
 
                 // Prepare the method parameters
-                CimMethodParametersCollection methodParams = new();
+                using CimMethodParametersCollection methodParams = new();
                 methodParams.Add(CimMethodParameter.Create("InData", input, Microsoft.Management.Infrastructure.CimType.Instance, CimFlags.In));
 
                 // Set 5-second timeout to prevent UI freeze from WMI hangs
-                var options = new CimOperationOptions
+                using var options = new CimOperationOptions
                 {
                     Timeout = TimeSpan.FromSeconds(5)
                 };
@@ -2853,7 +2863,7 @@ namespace OmenCore.Hardware
                 // Call the pertinent method depending on the data size
                 // Note: InvokeMethod with CimInstance requires namespace-less overload
                 // The options parameter works with the (namespace, class, method, params, options) signature
-                CimMethodResult result = _cimSession.InvokeMethod(
+                using CimMethodResult result = _cimSession.InvokeMethod(
                     BIOS_NAMESPACE, BIOS_METHOD_CLASS, BIOS_METHOD + Convert.ToString(outDataSize), methodParams, options);
 
                 // Retrieve the resulting data
@@ -2996,14 +3006,14 @@ namespace OmenCore.Hardware
                     
                     // Invoke method
                     string methodName = $"hpqBIOSInt{outDataSize}";
-                    var inParams = biosInstance.GetMethodParameters(methodName);
+                    using var inParams = biosInstance.GetMethodParameters(methodName);
                     inParams["InData"] = inputData;
                     
-                    var outParams = biosInstance.InvokeMethod(methodName, inParams, null);
+                    using var outParams = biosInstance.InvokeMethod(methodName, inParams, null);
                     
                     if (outParams != null)
                     {
-                        var outDataObj = outParams["OutData"] as ManagementBaseObject;
+                        using var outDataObj = outParams["OutData"] as ManagementBaseObject;
                         if (outDataObj != null)
                         {
                             var returnCode = Convert.ToInt32(outDataObj["rwReturnCode"]);

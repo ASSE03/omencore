@@ -13,8 +13,8 @@
         ShowInTaskbar="False"
         ShowActivated="True"
         ResizeMode="NoResize"
-        Width="360"
-        SizeToContent="Height"
+        Width="390"
+        Height="500"
         WindowStartupLocation="Manual"
         Deactivated="Window_Deactivated">
     
@@ -54,8 +54,8 @@
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderBrush" Value="#33FFFFFF"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="4,6"/>
+            <Setter Property="Margin" Value="2"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -148,6 +148,7 @@
                                Text="{x:Static loc:Strings.UiFanPerfDecoupled}"
                                FontSize="11"
                                Foreground="{StaticResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
                                Margin="0,2,0,0"/>
                 </StackPanel>
                 <Button Grid.Column="1" Content="✕" FontSize="14" Width="28" Height="28" 
@@ -238,24 +239,25 @@
                      ("Dashboard", "D1 165Hz") and all of the longer translations. -->
                 <UniformGrid Rows="2" Columns="2">
                     <Button x:Name="OpenDashboardBtn" Style="{StaticResource QuickButtonStyle}" Click="OpenDashboard_Click" ToolTip="{x:Static loc:Strings.UiOpenFullDashboard}">
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="📊" FontSize="14" Margin="0,0,6,0"/>
                             <TextBlock Text="{x:Static loc:Strings.UiDashboard}" FontSize="11" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="DisplayOffBtn" Style="{StaticResource QuickButtonStyle}" Click="DisplayOff_Click" ToolTip="{x:Static loc:Strings.UiTurnOffDisplay}">
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock x:Name="QuickActionIcon" Text="🌙" FontSize="14" Margin="0,0,6,0"/>
                             <TextBlock x:Name="QuickActionText" TextTrimming="CharacterEllipsis" Text="{x:Static loc:Strings.UiDisplayOff}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="RefreshRateBtn" Style="{StaticResource QuickButtonStyle}" Click="RefreshRate_Click" ToolTip="{x:Static loc:Strings.UiToggleRefreshRate}">
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="🖥️" FontSize="14" Margin="0,0,6,0"/>
                             <TextBlock x:Name="RefreshRateText" TextTrimming="CharacterEllipsis" Text="{x:Static loc:Strings.Ui165Hz}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="MemoryCleanBtn" Style="{StaticResource QuickButtonStyle}" Click="MemoryClean_Click" ToolTip="{x:Static loc:Strings.UiRunASafeRAMClean}">
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="🧹" FontSize="14" Margin="0,0,6,0"/>
                             <TextBlock Text="{x:Static loc:Strings.UiCleanRAM}" FontSize="11" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>

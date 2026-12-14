@@ -68,6 +68,19 @@ namespace OmenCoreApp.Tests.Services
         }
 
         [Fact]
+        public void GetConfig_ReturnsBacklightOnly_For_ProductId_8C77_AndKeeps8C76FourZone()
+        {
+            // #289: the 8C77 owner has a white-only backlight; the 8C76 sibling has four zones.
+            var cfg = KeyboardModelDatabase.GetConfig("8C77");
+            cfg.Should().NotBeNull();
+            cfg!.KeyboardType.Should().Be(KeyboardType.BacklightOnly);
+            cfg.PreferredMethod.Should().Be(KeyboardMethod.BacklightOnly);
+            cfg.UserVerified.Should().BeFalse();
+
+            KeyboardModelDatabase.GetConfig("8C76")!.KeyboardType.Should().Be(KeyboardType.FourZone);
+        }
+
+        [Fact]
         public void GetConfig_ReturnsBacklightOnly_For_ProductId_8DD0()
         {
             // PR #210 (ujjawalkaushik1110): diagnostics show a backlight but no colour-addressable keyboard.
@@ -313,6 +326,8 @@ namespace OmenCoreApp.Tests.Services
             cfg.KeyboardType.Should().Be(KeyboardType.FourZone);
             cfg.UserVerified.Should().BeFalse();
             cfg.Notes.Should().Contain("#191");
+            cfg.EcKeyboardWritesBlocked.Should().BeTrue("#283: EC keyboard writes turned the backlight off until an EC reset");
+            KeyboardModelDatabase.GetConfig("8BD5")!.EcKeyboardWritesBlocked.Should().BeFalse("only boards with a report are blocked");
         }
 
         [Fact]

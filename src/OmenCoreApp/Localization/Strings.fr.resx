@@ -3013,7 +3013,7 @@
     <value>Optimal</value>
   </data>
   <data name="UiOptionalGenericRGBControlViaOpenRGBServer" xml:space="preserve">
-    <value>Contrôle RGB générique facultatif via le serveur OpenRGB pour cartes mères, RAM, GPU, ventilateurs, bandes LED et autres périphériques.</value>
+    <value>Contrôle RGB générique via le serveur OpenRGB pour périphériques, souris, cartes mères, RAM, cartes graphiques et refroidisseurs.</value>
   </data>
   <data name="UiOrange" xml:space="preserve">
     <value>Orange</value>
@@ -3802,7 +3802,7 @@
     <value>Restaurer l'élément sélectionné</value>
   </data>
   <data name="UiRestoreTheAMDCPUPowerLimitsTo" xml:space="preserve">
-    <value>Remet les limites de puissance CPU AMD aux valeurs d'origine de ce modèle.</value>
+    <value>Oublie les limites de puissance CPU AMD enregistrées pour qu'elles ne soient plus réappliquées. Les limites d'origine du firmware reviennent après un redémarrage.</value>
   </data>
   <data name="UiRestoreTheCPUPowerLimitsToThis" xml:space="preserve">
     <value>Remet les limites de puissance CPU aux valeurs d'origine de ce modèle.</value>
@@ -5928,7 +5928,7 @@
     <value>{0} périphérique(s) détecté(s)</value>
   </data>
   <data name="CsDeviceSViaOpenRGB" xml:space="preserve">
-    <value>{0} périphérique(s) via OpenRGB</value>
+    <value>{0} périphérique(s) connecté(s)</value>
   </data>
   <data name="CsDiagTrackService" xml:space="preserve">
     <value>Service DiagTrack</value>
@@ -7575,7 +7575,7 @@
     <value>Ouvrir le tableau de bord</value>
   </data>
   <data name="CsOpenRGBServerNotDetected" xml:space="preserve">
-    <value>Serveur OpenRGB non détecté</value>
+    <value>Serveur OpenRGB non détecté (localhost:6742)</value>
   </data>
   <data name="CsOpenTheQuickPanel" xml:space="preserve">
     <value>Ouvrir le panneau rapide</value>
@@ -9921,5 +9921,23 @@
   </data>
   <data name="CsPowerGainAddsUpTo" xml:space="preserve">
     <value>Ajoute jusqu'à {0} W au budget partagé processeur + carte graphique ({1} W par défaut), dans lequel puise NVIDIA Dynamic Boost.</value>
+  </data>
+  <data name="CsOpenRgbServerConnectedNoDevices" xml:space="preserve">
+    <value>Serveur connecté (0 périphérique)</value>
+  </data>
+  <data name="UiScanDevices" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="UiScanForDevicesConnectedToOpenRGB" xml:space="preserve">
+    <value>Rechercher les périphériques connectés au serveur SDK OpenRGB (localhost:6742)</value>
+  </data>
+  <data name="UiScanOpenRGBDevices" xml:space="preserve">
+    <value>Rechercher les périphériques OpenRGB</value>
+  </data>
+  <data name="UiFanHysteresisAndThermalProtection" xml:space="preserve">
+    <value>Hystérésis des ventilateurs et protection thermique</value>
+  </data>
+  <data name="CsOpenRGBNotConnected" xml:space="preserve">
+    <value>OpenRGB non connecté</value>
   </data>
 </root>

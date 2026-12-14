@@ -7,13 +7,13 @@
 ### Lightweight local control for HP OMEN and Victus gaming laptops
 
 [![Website](https://img.shields.io/badge/omencore.info-Visit-0aa1dd.svg?style=for-the-badge)](https://omencore.info)
-[![Version](https://img.shields.io/badge/version-5.0.4-red.svg?style=for-the-badge)](docs/CHANGELOG_v5.0.4.md)
+[![Version](https://img.shields.io/badge/version-5.0.5-red.svg?style=for-the-badge)](docs/CHANGELOG_v5.0.5.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=for-the-badge)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg?style=for-the-badge)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/9WhJdabGk8)
 
 **[Download](https://github.com/theantipopau/omencore/releases/latest)** ·
-**[What's new](docs/CHANGELOG_v5.0.4.md)** ·
+**[What's new](docs/CHANGELOG_v5.0.5.md)** ·
 **[Install guide](INSTALL.md)** ·
 **[Discord](https://discord.gg/9WhJdabGk8)**
 
@@ -36,16 +36,28 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 
 ## What's new
 
-**5.0.4** (2026-12-01) is a fix release. Update from inside the app (the update button in the header, or F5); settings carry over. Hardware-facing changes are marked as waiting for owner confirmation in the release notes.
+**5.0.5** (2026-12-14) is a fix release. Update from inside the app (the update button in the header, or F5); settings carry over. Hardware-facing changes are marked as waiting for owner confirmation in the release notes.
+
+- AMD laptops: a saved 25 W CPU power limit is no longer reapplied at every launch, and Reset to Defaults clears it instead of writing 25 W (#285). If your AMD laptop felt slower with OmenCore, press Reset to Defaults once on the Tuning page and restart.
+- GPU temperature on laptops without NVAPI (AMD Radeon discrete GPUs) comes from the GPU die instead of a BIOS sensor stuck near 27 °C (#285).
+- The uninstaller no longer changes fan speeds on OMEN desktops (upgrade with this installer before uninstalling), and no false full-speed fan trips on boards that only estimate fan speed (#286).
+- OpenRGB fixes and an OpenRGB scan button, per-interface network tweaks, and a fixed Quick Access layout (PRs #270 and #276 by Kenyi001).
+- Board updates: `8902`, `8BAC`, `8C9D`, fan curves on `8BBE`, and `8C77` treated as a white-only keyboard (#289). Less redrawing while the window is idle.
+
+Full notes: [docs/CHANGELOG_v5.0.5.md](docs/CHANGELOG_v5.0.5.md).
+
+<details>
+<summary>Earlier 5.0 updates (5.0.1 to 5.0.4)</summary>
+
+### 5.0.4
 
 - Performance modes no longer repaint the keyboard "Omen Red".
 - Fan safety: fan curves no longer ask for a speed under 1800 rpm that the firmware does not hold, and a fan that stops while the laptop is warm sets the fans to full speed.
-- No more NVIDIA GPU polling while the display is off, which caused `0x9F` blue screens on an RTX 3070 Laptop (ported from ASSE03's fork).
-- Power gain (OMEN Gaming Hub's "Smart Performance Gain") on the Advanced page; board entries for the 2021 OMEN 16 `88F4` and `8912`.
-- The main window is a normal window again (Windows draws the frame, shadow and rounded corners), with lighter drawing throughout.
+- No NVIDIA GPU polling while the display is off, as a precaution (ported from ASSE03's fork).
+- Power gain on the Advanced page; board entries for the 2021 OMEN 16 `88F4` and `8912`; a lighter main window.
 - Linux: fan curves reach full speed on the `8D40`, and keyboard lighting and fan curves on DKMS `hp-wmi` boards such as the `8901`.
 
-Full notes: [docs/CHANGELOG_v5.0.4.md](docs/CHANGELOG_v5.0.4.md).
+[Changelog](docs/CHANGELOG_v5.0.4.md).
 
 ### 5.0.3
 
@@ -68,13 +80,14 @@ Full notes: [docs/CHANGELOG_v5.0.4.md](docs/CHANGELOG_v5.0.4.md).
 
 ### 5.0.1
 
-
 - Updating from 4.x no longer hangs with the old version on screen.
 - Fans are no longer held high by brief temperature spikes or a mis-identified temperature sensor (OMEN 16 `8E35`, Victus 15 `8E5F`).
 - Real per-fan speeds on the Victus `8C2F` (BIOS F.08), contributed by mecaniko-tallerOS; keyboard colour on the OMEN 16-wf1xxx per-key keyboard; a new entry for the Victus 15 `8E5F`.
 - Linux: real fan speeds instead of fixed numbers, Max no longer able to stop the fans on newer `hp-wmi` drivers, and `diagnose` warns when `nvidia-powerd` is not running.
 
 [Changelog](docs/CHANGELOG_v5.0.1.md).
+
+</details>
 
 ### 5.0.0
 
@@ -103,13 +116,13 @@ Full notes: [docs/CHANGELOG_v5.0.0.md](docs/CHANGELOG_v5.0.0.md). Hardware-facin
 | **Lighting** | OMEN four-zone and per-key keyboards, brightness and effects; Corsair, Logitech, Razer and OpenRGB devices |
 | **Monitoring** | CPU and GPU temperature, load, power and fan speed, battery and memory; click-through overlay with RTSS FPS; live tray icon |
 | **Battery** | Battery Care charge limit; automatic AC and battery profiles |
-| **Cleanup** | Guided OMEN Gaming Hub removal, HP bloatware scanner, memory optimiser |
+| **Cleanup** | Guided OMEN Gaming Hub removal, HP bloatware scanner, memory optimiser, and a system optimiser (power plan, services, network and startup apps) that backs up every registry value it changes |
 | **Diagnostics** | One-click export with model identity, capability reasons, fan history and firmware fan table, for fast and accurate bug reports |
 | **Linux** | Command-line tool and desktop GUI over `hp-wmi`, `ec_sys` and hwmon |
 
 ## Supported hardware
 
-OmenCore is built for HP OMEN and Victus laptops. Support is decided per board (the `ProductId` in Diagnostics), and anything not confirmed on a real board starts with conservative defaults.
+OmenCore is built for HP OMEN and Victus laptops. Support is decided per board (the `ProductId` in Diagnostics): more than 80 boards have their own profile, built from owners' diagnostics exports and verification runs. Anything not confirmed on a real board starts with conservative defaults.
 
 | Hardware | Support |
 |---|---|
@@ -127,13 +140,13 @@ Get the files from the [latest release](https://github.com/theantipopau/omencore
 
 | File | For |
 |---|---|
-| `OmenCoreSetup-5.0.4.exe` | Most Windows users. Installs the app and, optionally, the PawnIO driver. |
-| `OmenCore-5.0.4-win-x64.zip` | Portable Windows use. Extract and run `OmenCore.exe` as administrator. |
-| `OmenCore-5.0.4-linux-x64.zip` | Linux command-line tool and GUI, self-contained. |
+| `OmenCoreSetup-5.0.5.exe` | Most Windows users. Installs the app and, optionally, the PawnIO driver. |
+| `OmenCore-5.0.5-win-x64.zip` | Portable Windows use. Extract and run `OmenCore.exe` as administrator. |
+| `OmenCore-5.0.5-linux-x64.zip` | Linux command-line tool and GUI, self-contained. |
 
 ### Windows
 
-1. Download `OmenCoreSetup-5.0.4.exe`.
+1. Download `OmenCoreSetup-5.0.5.exe`.
 2. Run it. Windows may warn about an unknown publisher because the installer is not yet signed: choose **More info**, then **Run anyway**. You can verify the file first (see below).
 3. Keep **PawnIO** selected unless you only want monitoring and the WMI features.
 4. Start OmenCore from the Start menu.
@@ -143,7 +156,7 @@ Needs Windows 10 (19041 or later) or Windows 11, x64. The .NET 8 runtime is incl
 ### Linux
 
 ```bash
-VERSION=5.0.4
+VERSION=5.0.5
 wget "https://github.com/theantipopau/omencore/releases/download/v${VERSION}/OmenCore-${VERSION}-linux-x64.zip"
 unzip "OmenCore-${VERSION}-linux-x64.zip" -d OmenCore-linux-x64
 cd OmenCore-linux-x64
@@ -160,7 +173,7 @@ Needs x64 Linux with `hp-wmi`, `ec_sys` (`write_support=1`) or a compatible hwmo
 Every release publishes a `SHA256SUMS` file and a `.sha256` file next to each download, computed by the release workflow from the exact files it attached. Each file also carries GitHub build provenance, which proves it was built by this repository's workflow from the tagged commit:
 
 ```bash
-gh attestation verify OmenCoreSetup-5.0.4.exe --repo theantipopau/omencore
+gh attestation verify OmenCoreSetup-5.0.5.exe --repo theantipopau/omencore
 ```
 
 Antivirus warnings are covered in [docs/ANTIVIRUS_FAQ.md](docs/ANTIVIRUS_FAQ.md) and [docs/DEFENDER_FALSE_POSITIVE.md](docs/DEFENDER_FALSE_POSITIVE.md).
@@ -172,6 +185,9 @@ Antivirus warnings are covered in [docs/ANTIVIRUS_FAQ.md](docs/ANTIVIRUS_FAQ.md)
 | A control is greyed out | Open Advanced, or export diagnostics (`capability-reasons.txt`): it says why, and whether the reason is the model, the firmware or a safety rule |
 | Fans have no effect | Diagnostics → Guided Fan Verification, then export diagnostics |
 | Fans stay loud | Pick any fan mode, or **Restore OEM Auto**, to hand control back to the BIOS |
+| Fans stay at a fixed speed after Auto (older 55-level boards) | Try Settings → Advanced → **Do not pin a fan level when returning to Auto (experimental)**. It helps on some boards and not others, so report the result on GitHub. |
+| AMD laptop slower with OmenCore installed | On the Tuning page, press **Reset to Defaults** under AMD power limits, then restart. Up to 5.0.4 that button saved a 25 W limit that was reapplied at every launch. |
+| Interface feels sluggish with MSI Afterburner open | RTSS (Afterburner's overlay) makes OmenCore draw on the CPU to avoid a render-thread crash. Closing RTSS and restarting OmenCore restores GPU drawing. |
 | PawnIO unavailable | Re-run the installer with PawnIO selected, reboot, and run OmenCore as administrator |
 | Lighting does not apply or resets | Close other HP lighting tools; export diagnostics so the keyboard backend is on record |
 | Battery Care fails | Connect AC power and try again; export diagnostics with your BIOS version |
@@ -205,7 +221,7 @@ dotnet test OmenCore.sln
 
 Release artifacts: `pwsh ./build-installer.ps1 -SingleFile` (Windows installer and portable zip, needs Inno Setup) and `pwsh ./build-linux-package.ps1` (Linux zip). Both write to `artifacts/` with a `.sha256` next to each file. The version comes from `VERSION.txt` only.
 
-The test suite (2,100+ tests) checks the logic: model resolution, fan-curve and safety math, the diagnostics export, view-model state and regressions pinned to real reports. It cannot prove a particular board's firmware responds the way the code expects, which is why hardware-facing changes stay *pending confirmation* until an owner reports back.
+The test suite (2,350+ tests) checks the logic: model resolution, fan-curve and safety math, the diagnostics export, view-model state and regressions pinned to real reports. It cannot prove a particular board's firmware responds the way the code expects, which is why hardware-facing changes stay *pending confirmation* until an owner reports back.
 
 ## Contributing
 
@@ -215,7 +231,8 @@ The most useful contributions are diagnostic exports from real boards, confirmat
 
 | Version | Date | Notes |
 |---|---|---|
-| **5.0.4** | 2026-12-01 | [Changelog](docs/CHANGELOG_v5.0.4.md): keyboard repainted red by modes, fan floor and stopped-fan guard, display-off `0x9F` fix, power gain, 88F4 and 8912 entries, Linux 8D40 and DKMS fixes |
+| **5.0.5** | 2026-12-14 | [Changelog](docs/CHANGELOG_v5.0.5.md): AMD CPUs held at 25 W, GPU temperature without NVAPI, desktop uninstaller fan writes, false stall trips on estimated fan speed, OpenRGB fixes, 8902, 8BAC, 8C9D, 8C77 and 8BBE updates |
+| 5.0.4 | 2026-12-01 | [Changelog](docs/CHANGELOG_v5.0.4.md): keyboard repainted red by modes, fan floor and stopped-fan guard, no GPU polling with the display off, power gain, 88F4 and 8912 entries, Linux 8D40 and DKMS fixes |
 | 5.0.3 | 2026-11-26 | [Changelog](docs/CHANGELOG_v5.0.3.md): 88D2 thermal protection on a stuck CPU temperature, 8DD5 per-key keyboard, 8A4D, 8A3C and 88EB entries |
 | 5.0.2 | 2026-11-23 | [Changelog](docs/CHANGELOG_v5.0.2.md): fan hand-back after verification, GPU temperature on battery, NVIDIA power unlock on newer drivers, Simplified Chinese |
 | 5.0.1 | 2026-11-15 | [Changelog](docs/CHANGELOG_v5.0.1.md): 4.x upgrade hang, fans held by false temperature spikes, Linux fan readings and Max, 8C2F tachometers |

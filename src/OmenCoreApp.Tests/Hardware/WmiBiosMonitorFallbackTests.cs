@@ -7,6 +7,13 @@ namespace OmenCoreApp.Tests.Hardware
 {
     public class WmiBiosMonitorFallbackTests
     {
+        [Fact]
+        public void CpuFallbackReadBudget_OutlastsTheWorkerSampleWait()
+        {
+            // #282: equal budgets meant the outer wait always expired first and tripped the 30 s cooldown.
+            WmiBiosMonitor.CpuFallbackReadTimeoutMs.Should().BeGreaterThan(LibreHardwareMonitorImpl.WorkerSampleWaitMs);
+        }
+
         [Theory]
         [InlineData(0, 30)]
         [InlineData(1, 30)]
@@ -54,6 +61,7 @@ namespace OmenCoreApp.Tests.Hardware
         [Theory]
         [InlineData("OMEN by HP Gaming Laptop 16-n0xxx", true)]
         [InlineData("OMEN by HP Laptop 17-ck1xxx", true)]
+        [InlineData("OMEN by HP Laptop 17-ck0xxx", true)] // fork Prototype-v42alpha, 88FE
         [InlineData("OMEN MAX Gaming Laptop 16t-ah000", true)]
         [InlineData("OMEN Laptop 15-en1xxx", true)] // #274, 88D2
         [InlineData("OMEN by HP Gaming Laptop 16-wf0xxx", false)]

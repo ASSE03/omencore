@@ -3017,7 +3017,7 @@
     <value>Optimal</value>
   </data>
   <data name="UiOptionalGenericRGBControlViaOpenRGBServer" xml:space="preserve">
-    <value>Optional generic RGB control via OpenRGB server for motherboards, RAM, GPUs, fans, LED strips, and other peripherals.</value>
+    <value>Generic RGB control via OpenRGB server for peripherals, mice, motherboards, RAM, GPUs, and coolers.</value>
   </data>
   <data name="UiOrange" xml:space="preserve">
     <value>Orange</value>
@@ -3122,7 +3122,7 @@
     <value>Perf. Mode</value>
   </data>
   <data name="UiPerform" xml:space="preserve">
-    <value>Perform</value>
+    <value>Performance</value>
   </data>
   <data name="UiPerformance_2" xml:space="preserve">
     <value>Performance</value>
@@ -3806,7 +3806,7 @@
     <value>Restore Selected Item</value>
   </data>
   <data name="UiRestoreTheAMDCPUPowerLimitsTo" xml:space="preserve">
-    <value>Restore the AMD CPU power limits to this model's stock values.</value>
+    <value>Forget the saved AMD CPU power limits so they are not reapplied. The firmware's own limits return after a restart.</value>
   </data>
   <data name="UiRestoreTheCPUPowerLimitsToThis" xml:space="preserve">
     <value>Restore the CPU power limits to this model's stock values.</value>
@@ -5932,7 +5932,7 @@
     <value>{0} device(s) detected</value>
   </data>
   <data name="CsDeviceSViaOpenRGB" xml:space="preserve">
-    <value>{0} device(s) via OpenRGB</value>
+    <value>{0} device(s) connected</value>
   </data>
   <data name="CsDiagTrackService" xml:space="preserve">
     <value>DiagTrack service</value>
@@ -7579,7 +7579,7 @@
     <value>Open Dashboard</value>
   </data>
   <data name="CsOpenRGBServerNotDetected" xml:space="preserve">
-    <value>OpenRGB server not detected</value>
+    <value>OpenRGB server not detected (localhost:6742)</value>
   </data>
   <data name="CsOpenTheQuickPanel" xml:space="preserve">
     <value>Open the quick panel</value>
@@ -9925,5 +9925,23 @@
   </data>
   <data name="CsPowerGainAddsUpTo" xml:space="preserve">
     <value>Adds up to {0} W to the shared CPU+GPU budget ({1} W by default), which NVIDIA Dynamic Boost draws from.</value>
+  </data>
+  <data name="CsOpenRgbServerConnectedNoDevices" xml:space="preserve">
+    <value>Server connected (0 devices)</value>
+  </data>
+  <data name="UiScanDevices" xml:space="preserve">
+    <value>Scan Devices</value>
+  </data>
+  <data name="UiScanForDevicesConnectedToOpenRGB" xml:space="preserve">
+    <value>Scan for devices connected to OpenRGB SDK server (localhost:6742)</value>
+  </data>
+  <data name="UiScanOpenRGBDevices" xml:space="preserve">
+    <value>Scan OpenRGB devices</value>
+  </data>
+  <data name="UiFanHysteresisAndThermalProtection" xml:space="preserve">
+    <value>Fan Hysteresis and Thermal Protection</value>
+  </data>
+  <data name="CsOpenRGBNotConnected" xml:space="preserve">
+    <value>OpenRGB not connected</value>
   </data>
 </root>

@@ -96,6 +96,27 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
             };
         }
 
+        private static List<string> GetNetworkInterfaceKeyPaths()
+        {
+            var paths = new List<string>();
+            try
+            {
+                using var interfacesKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces");
+                if (interfacesKey != null)
+                {
+                    foreach (var subKeyName in interfacesKey.GetSubKeyNames())
+                    {
+                        paths.Add($@"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{subKeyName}");
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException || ex is UnauthorizedAccessException || ex is System.IO.IOException)
+            {
+                // Fall back to the global values only if the interface list can't be read.
+            }
+            return paths;
+        }
+
         // ========== TCP NO DELAY ==========
 
         private async Task<OptimizationResult> ApplyTcpNoDelayAsync()
@@ -116,10 +137,15 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                         "TcpNoDelay",
                         1,
                         RegistryValueKind.DWord);
+
+                    foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
+                    {
+                        _backup.SetRegistryValue(ifacePath, "TCPNoDelay", 1, RegistryValueKind.DWord);
+                    }
                     result.Success = true;
                 });
                 
-                _logger.Info("TCP NoDelay enabled");
+                _logger.Info("TCP NoDelay enabled across all network interfaces");
             }
             catch (Exception ex)
             {
@@ -146,6 +172,11 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                     _backup.RestoreRegistryValue(
                         @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters",
                         "TcpNoDelay");
+
+                    foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
+                    {
+                        _backup.RestoreRegistryValue(ifacePath, "TCPNoDelay");
+                    }
                     result.Success = true;
                 });
             }
@@ -179,10 +210,15 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                         "TcpAckFrequency",
                         1,
                         RegistryValueKind.DWord);
+
+                    foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
+                    {
+                        _backup.SetRegistryValue(ifacePath, "TcpAckFrequency", 1, RegistryValueKind.DWord);
+                    }
                     result.Success = true;
                 });
                 
-                _logger.Info("TCP ACK frequency optimized");
+                _logger.Info("TCP ACK frequency optimized across all network interfaces");
             }
             catch (Exception ex)
             {
@@ -209,6 +245,11 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                     _backup.RestoreRegistryValue(
                         @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters",
                         "TcpAckFrequency");
+
+                    foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
+                    {
+                        _backup.RestoreRegistryValue(ifacePath, "TcpAckFrequency");
+                    }
                     result.Success = true;
                 });
             }
@@ -299,8 +340,9 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
             {
                 await Task.Run(() =>
                 {
-                    // This needs to be set per-interface, so we set a global hint
-                    // and the TCP NoDelay already helps disable Nagle behavior
+                    // The per-interface TCPNoDelay and TcpAckFrequency values belong to the
+                    // TCP No Delay and ACK Frequency optimizations; writing them here too would
+                    // share one backup entry, so reverting either one would undo the other.
                     _backup.SetRegistryValue(
                         @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters",
                         "TCPDelAckTicks",

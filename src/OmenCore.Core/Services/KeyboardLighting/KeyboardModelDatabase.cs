@@ -36,6 +36,9 @@ namespace OmenCore.Services.KeyboardLighting
         /// <summary>Four-zone boards whose probe showed the colours belong directly after the count byte, offsets 1 to 12 (8BCD, #244). Default keeps the padded payload.</summary>
         public bool FourZoneColourAfterCount { get; set; }
 
+        /// <summary>Boards where the EC keyboard registers are known to be wrong: EC writes are refused even with the experimental setting on (8C9C, #283).</summary>
+        public bool EcKeyboardWritesBlocked { get; set; }
+
         /// <summary>Whether backlight toggle is required before color changes.</summary>
         public bool RequiresBacklightToggle { get; set; }
         
@@ -420,6 +423,24 @@ namespace OmenCore.Services.KeyboardLighting
                 ModelYear = 2024,
                 UserVerified = false,
                 Notes = "Discord HUrON / HP OMEN 16-WF1015ns 9U8J3EA — ProductId 8C76, 4-zone ColorTable keyboard on BIOS F.19."
+            });
+
+            // OMEN 16-wf1xxx A0EH4PA (2024 Intel, i7-14700HX + RTX 4060) — ProductId 8C77, GitHub #289.
+            // The owner reports a white, single-colour backlight (off / low / high on the lighting key)
+            // and the firmware answers topology Normal (0x00). It was matched to the four-zone 8C76 by
+            // model name before. Colour is only hidden when the firmware also answers Normal, so an
+            // 8C77 unit with an RGB keyboard keeps its colour path. No ModelNamePattern: the name is
+            // shared with 8C76, which has a four-zone keyboard.
+            AddModel(new KeyboardModelConfig
+            {
+                ProductId = "8C77",
+                ModelName = "OMEN 16-wf1xxx (2024) Intel backlight",
+                KeyboardType = KeyboardType.BacklightOnly,
+                PreferredMethod = KeyboardMethod.BacklightOnly,
+                FallbackMethods = Array.Empty<KeyboardMethod>(),
+                ModelYear = 2024,
+                UserVerified = false,
+                Notes = "GitHub #289: owner reports a white single-colour backlight with off/low/high; firmware keyboard topology Normal (0x00) on BIOS F.20."
             });
 
             // OMEN 16 (2024) - am0xxx series
@@ -837,12 +858,14 @@ namespace OmenCore.Services.KeyboardLighting
             {
                 ProductId = "8C9C",
                 ModelName = "HP Victus 16 (2023/2024) AMD",
+                OneZoneColourAfterCount = true,
+                EcKeyboardWritesBlocked = true,
                 KeyboardType = KeyboardType.FourZone,
                 PreferredMethod = KeyboardMethod.ColorTable2020,
                 FallbackMethods = new[] { KeyboardMethod.NewWmi2023 },
                 ModelYear = 2023,
                 UserVerified = false,
-                Notes = "GitHub #191 - Victus 16 S/R (8C9C), Ryzen 7 8845HS. Same firmware generation as sibling 8BD4/8BD5 Victus 16 S/R boards; keyboard type/method inherited from those, not independently verified on this board yet."
+                Notes = "GitHub #191 - Victus 16 S/R (8C9C), Ryzen 7 8845HS. Same firmware generation as sibling 8BD4/8BD5 Victus 16 S/R boards; keyboard type/method inherited from those. GitHub #283 (BIOS F.18, Ryzen 5 8645HS): firmware topology OneZoneWithNumpad; RGB payload probe steps 2, 3, 4, 6 and 7 lit the keyboard, 1 and 5 (colour at offset 25) did not, so it uses the one-zone layout confirmed on 8BD4 (#212). Pending a retest. Experimental EC keyboard writes turned the backlight off until an EC reset, so they are blocked here."
             });
 
             AddModel(new KeyboardModelConfig
